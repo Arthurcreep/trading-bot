@@ -1,0 +1,60 @@
+CREATE TABLE IF NOT EXISTS bot_runtime (
+  key TEXT PRIMARY KEY,
+  value JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS positions (
+  id BIGSERIAL PRIMARY KEY,
+  ticker VARCHAR(32) NOT NULL,
+  figi VARCHAR(64),
+  instrument_uid VARCHAR(64),
+  entry_price NUMERIC(18, 6) NOT NULL,
+  quantity INTEGER NOT NULL,
+  lots INTEGER NOT NULL,
+  buy_commission NUMERIC(18, 6) NOT NULL DEFAULT 0,
+  exit_price NUMERIC(18, 6),
+  sell_commission NUMERIC(18, 6),
+  net_return_pct NUMERIC(10, 4),
+  opened_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  closed_at TIMESTAMPTZ,
+  status VARCHAR(16) NOT NULL DEFAULT 'OPEN'
+);
+
+CREATE TABLE IF NOT EXISTS trades (
+  id BIGSERIAL PRIMARY KEY,
+  position_id BIGINT REFERENCES positions(id) ON DELETE SET NULL,
+  ticker VARCHAR(32) NOT NULL,
+  side VARCHAR(8) NOT NULL,
+  price NUMERIC(18, 6) NOT NULL,
+  quantity INTEGER NOT NULL,
+  lots INTEGER NOT NULL,
+  commission NUMERIC(18, 6) NOT NULL DEFAULT 0,
+  broker_order_id VARCHAR(128),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS strategy_states (
+  ticker VARCHAR(32) PRIMARY KEY,
+  state JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS signal_events (
+  id BIGSERIAL PRIMARY KEY,
+  ticker VARCHAR(32) NOT NULL,
+  signal VARCHAR(32),
+  event_type VARCHAR(64),
+  payload JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS error_logs (
+  id BIGSERIAL PRIMARY KEY,
+  level VARCHAR(16) NOT NULL DEFAULT 'ERROR',
+  scope VARCHAR(64),
+  ticker VARCHAR(32),
+  message TEXT NOT NULL,
+  details JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
